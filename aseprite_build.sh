@@ -149,7 +149,7 @@ fi
 # Fetch latest version if not set
 if [[ -z "${ASE_VER}" ]]; then
     log_info "Fetching latest Aseprite release from GitHub API..."
-    
+
     if command -v curl &> /dev/null; then
         RELEASE_JSON=$(curl -s https://api.github.com/repos/aseprite/aseprite/releases/latest)
     elif command -v wget &> /dev/null; then
@@ -158,12 +158,12 @@ if [[ -z "${ASE_VER}" ]]; then
         log_error "Neither curl nor wget found. Cannot fetch release info."
         exit 1
     fi
-    
+
     ASE_VER=$(echo "$RELEASE_JSON" | grep '"tag_name":' | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
-    
+
     if [[ -z "$ASE_VER" ]]; then
-        log_warn "Could not fetch latest release. Using fallback: v1.3.17"
-        ASE_VER="v1.3.17"
+        log_warn "Could not fetch latest release. Using fallback: v1.3.18"
+        ASE_VER="v1.3.18"
     fi
 fi
 
@@ -188,7 +188,7 @@ log_info "Aseprite source downloaded"
 # Download Skia
 log_info "Downloading Skia library for $OS_TYPE ($SKIA_ARCH)..."
 cd "${ROOT_DIR}"
-SKIA_URL="https://github.com/aseprite/skia/releases/download/m102-861e4743af/${SKIA_RELEASE}"
+SKIA_URL="https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/${SKIA_RELEASE}"
 
 if command -v wget &> /dev/null; then
     wget -q --show-progress "${SKIA_URL}" -O skia.zip
@@ -291,13 +291,13 @@ echo '# This file is here so Aseprite behaves as a portable program' > aseprite.
 if [[ "$OS_TYPE" == "Linux" ]]; then
     # Keep only aseprite binary and data folder
     find . -mindepth 1 ! \( -name 'aseprite' -o -name 'data' -prune -o -name 'aseprite.ini' \) -exec rm -rf {} + 2>/dev/null || true
-    
+
     # Create tarball
     ARCHIVE_NAME="Aseprite-${ASE_VER}-Linux-x64.tar.gz"
     tar -czf "${OUTPUT_DIR}/${ARCHIVE_NAME}" *
-    
+
     log_info "Created archive: ${ARCHIVE_NAME}"
-    
+
     # Create .deb package (optional)
     if command -v dpkg-deb &> /dev/null; then
         DEB_DIR="${ROOT_DIR}/aseprite_deb"
@@ -305,12 +305,12 @@ if [[ "$OS_TYPE" == "Linux" ]]; then
         mkdir -p "${DEB_DIR}/usr/bin"
         mkdir -p "${DEB_DIR}/usr/share/applications"
         mkdir -p "${DEB_DIR}/DEBIAN"
-        
+
         cp -r "${BUILD_DIR}/bin"/* "${DEB_DIR}/opt/aseprite/"
-        
+
         # Create symlink
         ln -s /opt/aseprite/aseprite "${DEB_DIR}/usr/bin/aseprite"
-        
+
         # Create control file
         VERSION_CLEAN="${ASE_VER#v}"
         cat > "${DEB_DIR}/DEBIAN/control" <<EOF
@@ -323,7 +323,7 @@ Maintainer: Aseprite Builder
 Description: Animated sprite editor & pixel art tool
  Aseprite is a pixel art tool to create 2D animations, sprites, and any kind of graphics for games.
 EOF
-        
+
         # Create desktop entry
         cat > "${DEB_DIR}/usr/share/applications/aseprite.desktop" <<EOF
 [Desktop Entry]
@@ -335,15 +335,15 @@ Terminal=false
 Type=Application
 Categories=Graphics;2DGraphics;RasterGraphics;
 EOF
-        
+
         dpkg-deb --build "${DEB_DIR}" "${OUTPUT_DIR}/Aseprite-${ASE_VER}-Linux-x64.deb"
         log_info "Created .deb package: Aseprite-${ASE_VER}-Linux-x64.deb"
     fi
-    
+
 elif [[ "$OS_TYPE" == "macOS" ]]; then
     # Keep only Aseprite.app
     find . -mindepth 1 ! \( -name 'Aseprite.app' -prune -o -name 'aseprite.ini' \) -exec rm -rf {} + 2>/dev/null || true
-    
+
     # Create DMG or ZIP
     if command -v hdiutil &> /dev/null; then
         ARCHIVE_NAME="Aseprite-${ASE_VER}-macOS-${SKIA_ARCH}.dmg"

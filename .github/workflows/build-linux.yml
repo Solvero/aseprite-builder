@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       aseprite_version:
-        description: 'Aseprite Release Tag (e.g., v1.3.17)'
+        description: 'Aseprite Release Tag (e.g., v1.3.18)'
         required: true
-        default: 'v1.3.17'
+        default: 'v1.3.18'
 
 jobs:
   build-linux:
@@ -32,7 +32,7 @@ jobs:
 
       - name: Download Skia (Linux)
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Linux-Release-x64-libstdc++.zip
+          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64-libstdc++.zip
           unzip Skia-Linux-Release-x64-libstdc++.zip -d skia
 
       - name: Configure Build
@@ -67,16 +67,16 @@ jobs:
         run: |
           VERSION=${{ github.event.inputs.aseprite_version }}
           VERSION_CLEAN=${VERSION#v}
-          
+
           mkdir -p aseprite_deb/opt/aseprite
           mkdir -p aseprite_deb/usr/bin
           mkdir -p aseprite_deb/usr/share/applications
           mkdir -p aseprite_deb/DEBIAN
-          
+
           cp -r build/bin/* aseprite_deb/opt/aseprite/
-          
+
           ln -s /opt/aseprite/aseprite aseprite_deb/usr/bin/aseprite
-          
+
           cat <<EOF > aseprite_deb/DEBIAN/control
           Package: aseprite
           Version: $VERSION_CLEAN
@@ -87,7 +87,7 @@ jobs:
           Description: Animated sprite editor & pixel art tool
            Aseprite is a pixel art tool to create 2D animations, sprites, and any kind of graphics for games.
           EOF
-          
+
           cat <<EOF > aseprite_deb/usr/share/applications/aseprite.desktop
           [Desktop Entry]
           Name=Aseprite
@@ -98,7 +98,7 @@ jobs:
           Type=Application
           Categories=Graphics;2DGraphics;RasterGraphics;
           EOF
-          
+
           dpkg-deb --build aseprite_deb aseprite-${VERSION}-linux.deb
 
       - name: Upload Linux Artifacts
